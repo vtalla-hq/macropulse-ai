@@ -10,6 +10,13 @@ import { Severity } from './components/Severity';
 import { SEED_VECTORS, SIM_SCENARIOS, analyzeReport, deriveSignal, type AlphaSignal, type RiskVector } from './lib/engine';
 import { ACTION_LABEL, RISK_LEVEL, severityBand, sourceLabel } from './lib/format';
 
+/** Moves keyboard focus to a heading when the control that was used disappears. */
+const focusHeading = (id: string, preventScroll = false) => {
+  const el = document.getElementById(id);
+  el?.focus({ preventScroll: true });
+  if (!preventScroll) el?.scrollIntoView();
+};
+
 export default function MacroPulsePage() {
   const [vectors, setVectors] = useState<RiskVector[]>(SEED_VECTORS);
   const [signals, setSignals] = useState<AlphaSignal[]>(SEED_VECTORS.map(deriveSignal));
@@ -40,6 +47,8 @@ export default function MacroPulsePage() {
         setLatestVector(vector);
         setSelectedId(vector.id);
         setRawText('');
+        // Stacked layout: the result appears above the form, so bring it into view.
+        if (matchMedia('(max-width: 1023px)').matches) document.getElementById('lead')?.scrollIntoView();
       } catch (e) {
         setParseError(e instanceof Error ? e.message : 'Could not read that report.');
       } finally {
@@ -50,11 +59,12 @@ export default function MacroPulsePage() {
   );
 
   const simulate = useCallback(() => {
+    if (parsing) return;
     const scenario = SIM_SCENARIOS[simIndex % SIM_SCENARIOS.length];
     setSimIndex((i) => i + 1);
     setRawText(scenario);
     void ingest(scenario, true);
-  }, [simIndex, ingest]);
+  }, [simIndex, ingest, parsing]);
 
   return (
     <>
@@ -66,7 +76,7 @@ export default function MacroPulsePage() {
               Overall risk: <strong>{RISK_LEVEL[severityBand(worst.severity_score)]}</strong>
               {focus !== worst && ` (${worst.severity_score.toFixed(1)} at ${worst.location.name})`}
             </p>
-            <h2 id="lead" className="lead-title">{focus.headline}</h2>
+            <h2 id="lead" tabIndex={-1} className="lead-title">{focus.headline}</h2>
             <p className="mt-3 flex items-center gap-2.5 text-[15px]">
               <Severity score={focus.severity_score} />
               <span>
@@ -104,10 +114,18 @@ export default function MacroPulsePage() {
               </span>
               <span>
                 <svg width="26" height="6" aria-hidden="true"><path d="M0 3h26" className="lane-hit" pathLength={1} /></svg>
-                Lanes through this report
+                Usual lanes through this place
               </span>
+              <span className="text-muted min-[850px]:hidden">Swipe the map for the rest</span>
               {selectedId && (
-                <button type="button" className="link min-h-11" onClick={() => setSelectedId(null)}>
+                <button
+                  type="button"
+                  className="link min-h-11"
+                  onClick={() => {
+                    setSelectedId(null);
+                    focusHeading('lead', true);
+                  }}
+                >
                   Clear filter
                 </button>
               )}
@@ -132,7 +150,14 @@ export default function MacroPulsePage() {
           signals={signals}
           total={vectors.length}
           selectedId={selected ? selected.id : null}
-          onSelect={setSelectedId}
+          onShow={(id) => {
+            setSelectedId(id);
+            focusHeading('lead');
+          }}
+          onShowAll={() => {
+            setSelectedId(null);
+            focusHeading('reports', true);
+          }}
         />
       </main>
       <footer className="page footer">

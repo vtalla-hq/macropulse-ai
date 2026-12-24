@@ -2,6 +2,7 @@
 
 import { Loader2 } from 'lucide-react';
 import { HAS_AI_KEY, type RiskVector } from '../lib/engine';
+import { isUnplaced } from '../lib/format';
 
 export function ReportDesk({
   text,
@@ -32,8 +33,10 @@ export function ReportDesk({
         <label htmlFor="report">Add a report</label>
       </h2>
       <p id="report-help" className="mt-1 text-[15px] text-muted">
-        Paste a wire story or port bulletin to place it on the map.{' '}
-        {HAS_AI_KEY ? 'Gemini reads it.' : 'This demo reads it with keyword rules, not an AI model.'}
+        Paste a wire story or port bulletin.{' '}
+        {HAS_AI_KEY
+          ? 'Gemini reads it and places it on the map.'
+          : 'This demo has no AI model: it looks for keywords and shows the closest stock scenario.'}
       </p>
       <textarea
         id="report"
@@ -48,17 +51,15 @@ export function ReportDesk({
           {parsing && <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" />}
           {parsing ? 'Reading' : 'Read report'}
         </button>
-        <button type="button" onClick={onSimulate} disabled={parsing} className="btn btn-secondary flex-1">
+        <button type="button" onClick={onSimulate} aria-disabled={parsing} className="btn btn-secondary flex-1">
           Simulate one
         </button>
       </div>
       <div role="status" className="text-sm">
         {!parsing && added && !error && (
           <p className="mt-3">
-            Added {added.location.name}, severity {added.severity_score.toFixed(1)}.{' '}
-            <a href="#lead" className="link inline-flex min-h-11 items-center lg:hidden">
-              See it above
-            </a>
+            Added {added.location.name}, severity {added.severity_score.toFixed(1)}.
+            {isUnplaced(added) && ' No known place in the text, so its pin is only a placeholder.'}
           </p>
         )}
       </div>

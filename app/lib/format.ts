@@ -20,9 +20,17 @@ export const ACTION_LABEL: Record<AlphaSignal['action'], string> = {
 
 export const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** The keyword rules give this name when the text matches no known place. */
+export const isUnplaced = (v: RiskVector) => v.location.name === 'Global / Unresolved';
+
 /** Says plainly where a report came from. */
 export function sourceLabel(v: RiskVector) {
   if (v.source === 'SEED') return 'Sample report';
-  const reader = v.source === 'GEMINI-1.5' ? 'read by Gemini 1.5' : 'read by keyword rules';
+  const reader =
+    v.source === 'GEMINI-1.5'
+      ? 'read by Gemini 1.5'
+      : isUnplaced(v)
+        ? 'scored by keywords'
+        : 'matched by keyword to a stock scenario';
   return v.simulated ? `Simulated report, ${reader}` : `Your report, ${reader}`;
 }

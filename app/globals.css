@@ -92,6 +92,10 @@ body {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
+  .lead-title:focus,
+  .heading:focus {
+    outline: none;
+  }
   .lead-signal {
     margin-top: 14px;
     border-top: 1px solid var(--color-line);
@@ -99,7 +103,7 @@ body {
     font-size: 15px;
   }
   #lead {
-    scroll-margin-top: 12px;
+    scroll-margin-top: 48px;
   }
   .desk {
     display: flex;
@@ -146,7 +150,8 @@ body {
   .btn-secondary:hover {
     background: #dfeef5;
   }
-  .btn:disabled {
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
     border-color: var(--color-line);
     background: #e3eaee;
     color: #52636f;
@@ -269,7 +274,7 @@ body {
     position: absolute;
     transform: translate(-50%, -50%);
     font: italic 15px Georgia, "Times New Roman", serif;
-    color: #3d6780;
+    color: #2f566e;
     white-space: nowrap;
   }
 

@@ -45,7 +45,7 @@ export function ChokepointMap({
     const x = project(focus.location.lat, focus.location.lng).x / MAP.width;
     const still = !mounted.current || matchMedia('(prefers-reduced-motion: reduce)').matches;
     mounted.current = true;
-    el.scrollTo({ left: x * el.scrollWidth - el.clientWidth * 0.42, behavior: still ? 'auto' : 'smooth' });
+    el.scrollTo({ left: x * el.scrollWidth - el.clientWidth / 2, behavior: still ? 'auto' : 'smooth' });
   }, [focus.id, focus.location.lat, focus.location.lng]);
 
   // One marker per location. It stands for the selected report there, or else the newest.

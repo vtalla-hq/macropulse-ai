@@ -19,25 +19,27 @@ export function ReportLog({
   signals,
   total,
   selectedId,
-  onSelect,
+  onShow,
+  onShowAll,
 }: {
   vectors: RiskVector[];
   signals: AlphaSignal[];
   total: number;
   selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  onShow: (id: string) => void;
+  onShowAll: () => void;
 }) {
   return (
     <section aria-labelledby="reports">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <h2 id="reports" className="heading">Reports and signals</h2>
+          <h2 id="reports" tabIndex={-1} className="heading">Reports and signals</h2>
           <p className="mt-1 max-w-[70ch] text-muted">
             Timing, r and confidence come from a formula on the severity score. They are not measured from market data.
           </p>
         </div>
         {selectedId ? (
-          <button type="button" className="btn btn-secondary" onClick={() => onSelect(null)}>
+          <button type="button" className="btn btn-secondary" onClick={onShowAll}>
             Show all {total} reports
           </button>
         ) : (
@@ -59,8 +61,8 @@ export function ReportLog({
                   {sourceLabel(v)}
                 </p>
                 {v.id !== selectedId && (
-                  <button type="button" className="link min-h-11 text-sm" onClick={() => onSelect(v.id)}>
-                    Focus on this<span className="sr-only">: {v.headline}</span>
+                  <button type="button" className="link min-h-11 text-sm" onClick={() => onShow(v.id)}>
+                    Show on map<span className="sr-only">: {v.headline}</span>
                   </button>
                 )}
               </div>

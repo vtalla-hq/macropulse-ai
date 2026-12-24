@@ -56,8 +56,11 @@ export function PricePanel({
     <section aria-labelledby="prices">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <h2 id="prices" className="heading">What it means for prices</h2>
-          <p className="mt-1 text-muted">Simulated series, 60 ticks. Not market quotes.</p>
+          <h2 id="prices" className="heading">Prices and risk</h2>
+          <p className="mt-1 max-w-[62ch] text-muted">
+            Simulated series, 60 ticks. Not market quotes.
+            {latest && ' The projection uses only the latest report\u2019s severity and direction, whichever market it concerns.'}
+          </p>
         </div>
         <div className="tabs" role="group" aria-label="Market">
           {MACRO_TABS.map((t) => (
