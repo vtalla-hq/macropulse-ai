@@ -1,26 +1,571 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Colours follow a printed nautical chart: buff land, blue shallows, white deep
+   water, black ink, and magenta for warnings laid over the sheet. */
+@theme {
+  --color-ink: #10273a;
+  --color-muted: #4a5b68;
+  --color-line: #c5d3db;
+  --color-paper: #f4f8fa;
+  --color-land: #f2dc9f;
+  --color-shoal: #b9dcec;
+  --color-warn: #b01e6b;
+  --color-warn-deep: #85104d;
+  --color-up: #0a6a4c;
+  --color-down: #a53512;
+  --color-link: #0b5594;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .page {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  main.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-block: 20px 56px;
+  }
+
+  /* Type */
+  .wordmark {
+    font-size: 21px;
+    font-weight: 750;
+    font-stretch: 88%;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .heading {
+    font-size: 28px;
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1.15;
+  }
+  .heading-sm {
+    font-size: 20px;
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 1.2;
+  }
+  .lead-title {
+    margin-top: 4px;
+    font-size: clamp(27px, 7.4vw, 36px);
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .link {
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .link:hover {
+    color: var(--color-ink);
+  }
+
+  /* Overview: headline, map, report desk */
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .lead-signal {
+    margin-top: 14px;
+    border-top: 1px solid var(--color-line);
+    padding-top: 12px;
+    font-size: 15px;
+  }
+  #lead {
+    scroll-margin-top: 12px;
+  }
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .field {
+    margin-top: 10px;
+    min-height: 112px;
+    width: 100%;
+    flex: 1;
+    resize: vertical;
+    border: 1px solid #7d909d;
+    background: #fff;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .field::placeholder {
+    color: #5d6e7a;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--color-ink);
+    padding-inline: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: #24455f;
+  }
+  .btn-secondary {
+    background: #fff;
+  }
+  .btn-secondary:hover {
+    background: #dfeef5;
+  }
+  .btn:disabled {
+    border-color: var(--color-line);
+    background: #e3eaee;
+    color: #52636f;
+    cursor: not-allowed;
+  }
+
+  /* Severity: fill and size of tone both step up, and the number is always printed */
+  .severity {
+    display: inline-grid;
+    height: 26px;
+    min-width: 34px;
+    flex: none;
+    place-items: center;
+    border: 2px solid var(--color-warn);
+    border-radius: 13px;
+    padding-inline: 5px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .severity-high {
+    border-color: var(--color-warn-deep);
+    background: var(--color-warn-deep);
+    color: #fff;
+  }
+  .severity-mid {
+    background: #f6c9e0;
+    color: #6d0d3f;
+  }
+  .severity-low {
+    background: #fff;
+    color: var(--color-warn-deep);
+  }
+  .severity-lg {
+    height: 34px;
+    min-width: 48px;
+    border-radius: 17px;
+    font-size: 18px;
+  }
+
+  /* Map */
+  .chart-frame {
+    border: 1px solid var(--color-ink);
+    background: #fff;
+  }
+  .map-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .map-sheet {
+    min-width: 780px;
+    padding: 5px 0 0;
+  }
+  .map-plane {
+    position: relative;
+    overflow: clip;
+    border-block: 1px solid var(--color-ink);
+    background: #fff;
+  }
+  /* The black and white degree scale on a chart's edge: one block is 5 degrees of 315 */
+  .graduation {
+    height: 5px;
+    background: repeating-linear-gradient(90deg, var(--color-ink) 0 calc(100% / 63), #fff 0 calc(200% / 63));
+  }
+  .degree-row {
+    position: relative;
+    height: 22px;
+  }
+  .degree-row span,
+  .degree {
+    position: absolute;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .degree-row span {
+    top: 2px;
+    transform: translateX(-50%);
+  }
+  .degree-lat {
+    left: 4px;
+    transform: translateY(-100%);
+  }
+  .land {
+    fill: var(--color-land);
+    stroke: #6d6137;
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+  }
+  .shoal {
+    fill: none;
+    stroke-linejoin: round;
+  }
+  .shoal-outer {
+    stroke: #e1f0f7;
+    stroke-width: 190;
+  }
+  .shoal-inner {
+    stroke: var(--color-shoal);
+    stroke-width: 70;
+  }
+  .graticule {
+    stroke: #10273a;
+    stroke-opacity: 0.13;
+    stroke-width: 0.6;
+  }
+  .lane {
+    fill: none;
+    stroke: #47657a;
+    stroke-width: 1.4;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+  }
+  .lane-hit {
+    fill: none;
+    stroke: var(--color-warn);
+    stroke-width: 2.6;
+  }
+  .sea-name {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font: italic 15px Georgia, "Times New Roman", serif;
+    color: #3d6780;
+    white-space: nowrap;
+  }
+
+  .place,
+  .report {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .place-dot {
+    position: absolute;
+    inset: -4px auto auto -4px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: #fff;
+  }
+  .place-name {
+    position: absolute;
+    font-size: 13px;
+    line-height: 16px;
+    white-space: nowrap;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  }
+  .place-watched .place-dot {
+    background: var(--color-ink);
+  }
+  .place-watched .place-name {
+    font-weight: 700;
+  }
+  .report {
+    z-index: 2;
+  }
+  .report-ring {
+    position: absolute;
+    inset: -7px auto auto -7px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--color-warn-deep);
+    border-radius: 50%;
+    background: #fff;
+  }
+  .report-tag {
+    position: absolute;
+    display: flex;
+    min-height: 44px;
+    width: max-content;
+    max-width: 138px;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--color-warn-deep);
+    background: #fff;
+    padding: 4px 9px 4px 6px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+  .report-tag:hover {
+    background: #fdeef6;
+  }
+  .report-tag[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--color-warn-deep);
+  }
+  .side-left > :last-child {
+    right: 10px;
+    transform: translateY(-50%);
+  }
+  .side-right > :last-child {
+    left: 10px;
+    transform: translateY(-50%);
+  }
+  .side-above-left > :last-child {
+    right: 6px;
+    bottom: 6px;
+  }
+  .side-above-right > :last-child {
+    left: 6px;
+    bottom: 6px;
+  }
+  .side-below-left > :last-child {
+    right: 6px;
+    top: 6px;
+  }
+  .side-below-right > :last-child {
+    left: 6px;
+    top: 6px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    padding-top: 10px;
+    font-size: 14px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .legend .severity {
+    height: 14px;
+    min-width: 22px;
+  }
+  .legend button {
+    margin-left: auto;
+  }
+
+  /* Prices */
+  .tabs {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--color-ink);
+    background: #fff;
+  }
+  .tabs button {
+    min-height: 56px;
+    padding: 6px 8px;
+    text-align: left;
+    font-size: 15px;
+    font-stretch: 88%;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .tabs button + button {
+    border-left: 1px solid var(--color-ink);
+  }
+  .tabs button:hover {
+    background: #dfeef5;
+  }
+  .tabs button[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+    margin-top: 14px;
+  }
+  .readouts dt {
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+  .readouts dd {
+    font-size: 15px;
+  }
+  .readouts strong {
+    font-size: 26px;
+    font-stretch: 88%;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .tooltip {
+    border: 1px solid var(--color-ink);
+    background: #fff;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .tooltip dl,
+  .signal-facts {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 2px 18px;
+  }
+  .tooltip dd,
+  .signal-facts dd {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 5px 12px;
+    text-align: right;
+  }
+  .data-table th:first-child {
+    text-align: left;
+    font-weight: 500;
+  }
+  .data-table thead th {
+    position: sticky;
+    top: 0;
+    background: #e8f1f5;
+    font-weight: 600;
+  }
+
+  /* Reports */
+  .report-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 14px;
+    border-bottom: 1px solid var(--color-line);
+    padding-block: 20px;
+  }
+  .report-row .col-body {
+    grid-column: 1 / -1;
+  }
+  .signal-facts {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .signal-facts dt {
+    color: var(--color-muted);
+  }
+  .footer {
+    border-top: 1px solid var(--color-line);
+    padding-block: 20px 32px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 28px;
+    }
+    .tabs {
+      width: auto;
+      min-width: 480px;
+    }
+    .tabs button {
+      padding-inline: 16px;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .readouts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .overview {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+      grid-template-rows: auto 1fr;
+      gap: 24px 32px;
+    }
+    .map-area {
+      grid-row: 1 / span 2;
+      grid-column: 1;
+    }
+    .lead,
+    .desk {
+      grid-column: 2;
+    }
+    .readouts {
+      grid-template-columns: 1fr;
+    }
+    .report-row {
+      grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 28px;
+      padding-block: 24px;
+    }
+    .report-row .col-body {
+      grid-column: auto;
+    }
+  }
+}
+
+@media (min-width: 1400px) {
+  .report-tag {
+    max-width: 172px;
+  }
+}
+
+/* A new report lands on the map, then the lanes it touches are drawn in. Runs once. */
+@media (prefers-reduced-motion: no-preference) {
+  .map-plane .lane-hit {
+    stroke-dasharray: 1;
+    animation: draw-lane 1.1s ease-out both;
+  }
+  .report-ring {
+    animation: land-ring 0.5s ease-out both;
+  }
+  @keyframes draw-lane {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes land-ring {
+    from {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
